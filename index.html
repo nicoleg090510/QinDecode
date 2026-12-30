@@ -1335,8 +1335,9 @@ body #overture #frontispiece .inscription div{letter-spacing:.13em!important}
    <h2>生辰入画</h2>
    <p>你的琴声已留下山形。填写生辰后，我们会排出四柱，用出生日的天干（日干）确定五行，推荐五种画材，并决定成画时如何描绘山水。</p>
    <p id="birthNote">例如，日干属金，成画时会顺着山势贴金箔。生辰只在本机计算，跳过也能自由创作。</p><div class="inputs"><div class="dateField"><label for="birth">出生日期</label><input type="text" id="birth" placeholder="YYYY-MM-DD" maxlength="10" inputmode="numeric" required><button type="button" aria-controls="calendar" aria-haspopup="dialog" aria-expanded="false" id="openDate"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v6m8-6v6m-9 6h3m3 0h3m-9 3h3"/></svg></button></div><label>出生地当地时间<input type="text" id="birthTime" maxlength="5" inputmode="numeric" placeholder="HH:MM" required></label></div><div id="birthPlace">
-<label><span data-i="出生城市或地区|Birth city or region"></span><select id="city"></select></label>
-<div id="customCity" hidden><label><span data-i="出生地|Birthplace"></span><input id="placeName" maxlength="65"></label><label><span data-i="时区|Time zone"></span><input id="zone" list="zones" placeholder="Asia/Tokyo" autocomplete="off"><datalist id="zones"></datalist></label><label><span data-i="经度（东正西负）|Longitude (+E / −W)"></span><input id="lng" type="number" min="-180" max="180" step="any" placeholder="139.69"></label></div>
+<label><span data-i="出生国家|Country of birth"></span><select id="country" autocomplete="country"></select></label>
+<label id="zoneRow" hidden><span data-i="当地时区|Time zone"></span><select id="zone"></select></label>
+<label id="longitudeRow" hidden><span data-i="经度（东正西负）|Longitude (+E / −W)"></span><input id="lng" type="number" min="-180" max="180" step="any" placeholder="−180 … 180"></label>
 <div id="geo"></div>
 <label id="sunLine"><input type="checkbox" id="sunTime"><span data-i="按经度与均时差校正为真太阳时|Use apparent solar time"></span></label>
 <label id="overlap" hidden><span data-i="该时间出现两次|This time occurs twice"></span><select id="fold"><option value="" data-i="请选择|Choose one"></option><option value="0" data-i="第一次|First occurrence"></option><option value="1" data-i="第二次|Second occurrence"></option></select></label>
@@ -6463,79 +6464,28 @@ $('lang').onclick=()=>{
 }
 </script><script>// The native date picker follows the operating system, not the page language.
 const BirthClock=(()=>{
- const list=`北京|Beijing|Asia/Shanghai|116.407
-上海|Shanghai|Asia/Shanghai|121.474
-天津|Tianjin|Asia/Shanghai|117.201
-重庆|Chongqing|Asia/Shanghai|106.552
-广州|Guangzhou|Asia/Shanghai|113.264
-深圳|Shenzhen|Asia/Shanghai|114.058
-杭州|Hangzhou|Asia/Shanghai|120.155
-南京|Nanjing|Asia/Shanghai|118.796
-苏州|Suzhou|Asia/Shanghai|120.585
-成都|Chengdu|Asia/Shanghai|104.067
-西安|Xi’an|Asia/Shanghai|108.94
-武汉|Wuhan|Asia/Shanghai|114.305
-长沙|Changsha|Asia/Shanghai|112.939
-厦门|Xiamen|Asia/Shanghai|118.09
-福州|Fuzhou|Asia/Shanghai|119.296
-昆明|Kunming|Asia/Shanghai|102.833
-南宁|Nanning|Asia/Shanghai|108.32
-贵阳|Guiyang|Asia/Shanghai|106.63
-郑州|Zhengzhou|Asia/Shanghai|113.625
-合肥|Hefei|Asia/Shanghai|117.227
-南昌|Nanchang|Asia/Shanghai|115.858
-青岛|Qingdao|Asia/Shanghai|120.383
-济南|Jinan|Asia/Shanghai|117.12
-沈阳|Shenyang|Asia/Shanghai|123.432
-哈尔滨|Harbin|Asia/Shanghai|126.535
-海口|Haikou|Asia/Shanghai|110.331
-拉萨|Lhasa|Asia/Shanghai|91.14
-乌鲁木齐（全国统一时间）|Ürümqi (China standard)|Asia/Shanghai|87.617
-乌鲁木齐（新疆时间）|Ürümqi (local time)|Asia/Urumqi|87.617
-香港|Hong Kong|Asia/Hong_Kong|114.169
-澳门|Macao|Asia/Macau|113.543
-台北|Taipei|Asia/Taipei|121.565
-新加坡|Singapore|Asia/Singapore|103.82
-吉隆坡|Kuala Lumpur|Asia/Kuala_Lumpur|101.687
-槟城|Penang|Asia/Kuala_Lumpur|100.329
-古晋|Kuching|Asia/Kuching|110.345
-曼谷|Bangkok|Asia/Bangkok|100.502
-河内|Hanoi|Asia/Bangkok|105.834
-胡志明市|Ho Chi Minh City|Asia/Ho_Chi_Minh|106.63
-马尼拉|Manila|Asia/Manila|120.984
-雅加达|Jakarta|Asia/Jakarta|106.845
-巴厘岛（登巴萨）|Denpasar|Asia/Makassar|115.216
-仰光|Yangon|Asia/Yangon|96.196
-金边|Phnom Penh|Asia/Phnom_Penh|104.928
-万象|Vientiane|Asia/Vientiane|102.634
-东京|Tokyo|Asia/Tokyo|139.692
-首尔|Seoul|Asia/Seoul|126.978
-新德里|New Delhi|Asia/Kolkata|77.209
-迪拜|Dubai|Asia/Dubai|55.27
-悉尼|Sydney|Australia/Sydney|151.209
-墨尔本|Melbourne|Australia/Melbourne|144.963
-奥克兰|Auckland|Pacific/Auckland|174.764
-伦敦|London|Europe/London|-0.128
-巴黎|Paris|Europe/Paris|2.352
-柏林|Berlin|Europe/Berlin|13.405
-马德里|Madrid|Europe/Madrid|-3.704
-莫斯科|Moscow|Europe/Moscow|37.617
-纽约|New York|America/New_York|-74.006
-波士顿|Boston|America/New_York|-71.059
-芝加哥|Chicago|America/Chicago|-87.63
-洛杉矶|Los Angeles|America/Los_Angeles|-118.244
-旧金山|San Francisco|America/Los_Angeles|-122.419
-温哥华|Vancouver|America/Vancouver|-123.121
-多伦多|Toronto|America/Toronto|-79.383
-墨西哥城|Mexico City|America/Mexico_City|-99.133
-圣保罗|São Paulo|America/Sao_Paulo|-46.633
-开罗|Cairo|Africa/Cairo|31.236
-开普敦|Cape Town|Africa/Johannesburg|18.424`.split('\n').map(x=>x.split('|'));
- const get=s=>document.getElementById(s),city=get('city'),zone=get('zone'),lng=get('lng'),solar=get('sunTime'),fold=get('fold'),name=get('placeName'),geo=get('geo'),used=get('usedTime');
+ // Country and time zone identifiers from the public domain IANA zone.tab.
+ const list=[["AD","安道尔","Andorra",["Europe/Andorra"]],["AE","阿拉伯联合酋长国","United Arab Emirates",["Asia/Dubai"]],["AF","阿富汗","Afghanistan",["Asia/Kabul"]],["AG","安提瓜和巴布达","Antigua & Barbuda",["America/Antigua"]],["AI","安圭拉","Anguilla",["America/Anguilla"]],["AL","阿尔巴尼亚","Albania",["Europe/Tirane"]],["AM","亚美尼亚","Armenia",["Asia/Yerevan"]],["AO","安哥拉","Angola",["Africa/Luanda"]],["AQ","南极洲","Antarctica",["Antarctica/McMurdo","Antarctica/Casey","Antarctica/Davis","Antarctica/DumontDUrville","Antarctica/Mawson","Antarctica/Palmer","Antarctica/Rothera","Antarctica/Syowa","Antarctica/Troll","Antarctica/Vostok"]],["AR","阿根廷","Argentina",["America/Argentina/Buenos_Aires","America/Argentina/Cordoba","America/Argentina/Salta","America/Argentina/Jujuy","America/Argentina/Tucuman","America/Argentina/Catamarca","America/Argentina/La_Rioja","America/Argentina/San_Juan","America/Argentina/Mendoza","America/Argentina/San_Luis","America/Argentina/Rio_Gallegos","America/Argentina/Ushuaia"]],["AS","美属萨摩亚","American Samoa",["Pacific/Pago_Pago"]],["AT","奥地利","Austria",["Europe/Vienna"]],["AU","澳大利亚","Australia",["Australia/Lord_Howe","Antarctica/Macquarie","Australia/Hobart","Australia/Melbourne","Australia/Sydney","Australia/Broken_Hill","Australia/Brisbane","Australia/Lindeman","Australia/Adelaide","Australia/Darwin","Australia/Perth","Australia/Eucla"]],["AW","阿鲁巴","Aruba",["America/Aruba"]],["AX","奥兰群岛","Åland Islands",["Europe/Mariehamn"]],["AZ","阿塞拜疆","Azerbaijan",["Asia/Baku"]],["BA","波斯尼亚和黑塞哥维那","Bosnia & Herzegovina",["Europe/Sarajevo"]],["BB","巴巴多斯","Barbados",["America/Barbados"]],["BD","孟加拉国","Bangladesh",["Asia/Dhaka"]],["BE","比利时","Belgium",["Europe/Brussels"]],["BF","布基纳法索","Burkina Faso",["Africa/Ouagadougou"]],["BG","保加利亚","Bulgaria",["Europe/Sofia"]],["BH","巴林","Bahrain",["Asia/Bahrain"]],["BI","布隆迪","Burundi",["Africa/Bujumbura"]],["BJ","贝宁","Benin",["Africa/Porto-Novo"]],["BL","圣巴泰勒米","St. Barthélemy",["America/St_Barthelemy"]],["BM","百慕大","Bermuda",["Atlantic/Bermuda"]],["BN","文莱","Brunei",["Asia/Brunei"]],["BO","玻利维亚","Bolivia",["America/La_Paz"]],["BQ","荷属加勒比区","Caribbean Netherlands",["America/Kralendijk"]],["BR","巴西","Brazil",["America/Noronha","America/Belem","America/Fortaleza","America/Recife","America/Araguaina","America/Maceio","America/Bahia","America/Sao_Paulo","America/Campo_Grande","America/Cuiaba","America/Santarem","America/Porto_Velho","America/Boa_Vista","America/Manaus","America/Eirunepe","America/Rio_Branco"]],["BS","巴哈马","Bahamas",["America/Nassau"]],["BT","不丹","Bhutan",["Asia/Thimphu"]],["BW","博茨瓦纳","Botswana",["Africa/Gaborone"]],["BY","白俄罗斯","Belarus",["Europe/Minsk"]],["BZ","伯利兹","Belize",["America/Belize"]],["CA","加拿大","Canada",["America/St_Johns","America/Halifax","America/Glace_Bay","America/Moncton","America/Goose_Bay","America/Blanc-Sablon","America/Toronto","America/Iqaluit","America/Atikokan","America/Winnipeg","America/Resolute","America/Rankin_Inlet","America/Regina","America/Swift_Current","America/Edmonton","America/Cambridge_Bay","America/Inuvik","America/Vancouver","America/Creston","America/Dawson_Creek","America/Fort_Nelson","America/Whitehorse","America/Dawson"]],["CC","科科斯（基林）群岛","Cocos (Keeling) Islands",["Indian/Cocos"]],["CD","刚果（金）","Congo - Kinshasa",["Africa/Kinshasa","Africa/Lubumbashi"]],["CF","中非共和国","Central African Republic",["Africa/Bangui"]],["CG","刚果（布）","Congo - Brazzaville",["Africa/Brazzaville"]],["CH","瑞士","Switzerland",["Europe/Zurich"]],["CI","科特迪瓦","Côte d’Ivoire",["Africa/Abidjan"]],["CK","库克群岛","Cook Islands",["Pacific/Rarotonga"]],["CL","智利","Chile",["America/Santiago","America/Coyhaique","America/Punta_Arenas","Pacific/Easter"]],["CM","喀麦隆","Cameroon",["Africa/Douala"]],["CN","中国","China",["Asia/Shanghai"]],["CO","哥伦比亚","Colombia",["America/Bogota"]],["CR","哥斯达黎加","Costa Rica",["America/Costa_Rica"]],["CU","古巴","Cuba",["America/Havana"]],["CV","佛得角","Cape Verde",["Atlantic/Cape_Verde"]],["CW","库拉索","Curaçao",["America/Curacao"]],["CX","圣诞岛","Christmas Island",["Indian/Christmas"]],["CY","塞浦路斯","Cyprus",["Asia/Nicosia","Asia/Famagusta"]],["CZ","捷克","Czechia",["Europe/Prague"]],["DE","德国","Germany",["Europe/Berlin","Europe/Busingen"]],["DJ","吉布提","Djibouti",["Africa/Djibouti"]],["DK","丹麦","Denmark",["Europe/Copenhagen"]],["DM","多米尼克","Dominica",["America/Dominica"]],["DO","多米尼加共和国","Dominican Republic",["America/Santo_Domingo"]],["DZ","阿尔及利亚","Algeria",["Africa/Algiers"]],["EC","厄瓜多尔","Ecuador",["America/Guayaquil","Pacific/Galapagos"]],["EE","爱沙尼亚","Estonia",["Europe/Tallinn"]],["EG","埃及","Egypt",["Africa/Cairo"]],["EH","西撒哈拉","Western Sahara",["Africa/El_Aaiun"]],["ER","厄立特里亚","Eritrea",["Africa/Asmara"]],["ES","西班牙","Spain",["Europe/Madrid","Africa/Ceuta","Atlantic/Canary"]],["ET","埃塞俄比亚","Ethiopia",["Africa/Addis_Ababa"]],["FI","芬兰","Finland",["Europe/Helsinki"]],["FJ","斐济","Fiji",["Pacific/Fiji"]],["FK","福克兰群岛","Falkland Islands",["Atlantic/Stanley"]],["FM","密克罗尼西亚","Micronesia",["Pacific/Chuuk","Pacific/Pohnpei","Pacific/Kosrae"]],["FO","法罗群岛","Faroe Islands",["Atlantic/Faroe"]],["FR","法国","France",["Europe/Paris"]],["GA","加蓬","Gabon",["Africa/Libreville"]],["GB","英国","United Kingdom",["Europe/London"]],["GD","格林纳达","Grenada",["America/Grenada"]],["GE","格鲁吉亚","Georgia",["Asia/Tbilisi"]],["GF","法属圭亚那","French Guiana",["America/Cayenne"]],["GG","根西岛","Guernsey",["Europe/Guernsey"]],["GH","加纳","Ghana",["Africa/Accra"]],["GI","直布罗陀","Gibraltar",["Europe/Gibraltar"]],["GL","格陵兰","Greenland",["America/Nuuk","America/Danmarkshavn","America/Scoresbysund","America/Thule"]],["GM","冈比亚","Gambia",["Africa/Banjul"]],["GN","几内亚","Guinea",["Africa/Conakry"]],["GP","瓜德罗普","Guadeloupe",["America/Guadeloupe"]],["GQ","赤道几内亚","Equatorial Guinea",["Africa/Malabo"]],["GR","希腊","Greece",["Europe/Athens"]],["GS","南乔治亚和南桑威奇群岛","South Georgia & South Sandwich Islands",["Atlantic/South_Georgia"]],["GT","危地马拉","Guatemala",["America/Guatemala"]],["GU","关岛","Guam",["Pacific/Guam"]],["GW","几内亚比绍","Guinea-Bissau",["Africa/Bissau"]],["GY","圭亚那","Guyana",["America/Guyana"]],["HK","中国香港特别行政区","Hong Kong SAR China",["Asia/Hong_Kong"]],["HN","洪都拉斯","Honduras",["America/Tegucigalpa"]],["HR","克罗地亚","Croatia",["Europe/Zagreb"]],["HT","海地","Haiti",["America/Port-au-Prince"]],["HU","匈牙利","Hungary",["Europe/Budapest"]],["ID","印度尼西亚","Indonesia",["Asia/Jakarta","Asia/Pontianak","Asia/Makassar","Asia/Jayapura"]],["IE","爱尔兰","Ireland",["Europe/Dublin"]],["IL","以色列","Israel",["Asia/Jerusalem"]],["IM","马恩岛","Isle of Man",["Europe/Isle_of_Man"]],["IN","印度","India",["Asia/Kolkata"]],["IO","英属印度洋领地","British Indian Ocean Territory",["Indian/Chagos"]],["IQ","伊拉克","Iraq",["Asia/Baghdad"]],["IR","伊朗","Iran",["Asia/Tehran"]],["IS","冰岛","Iceland",["Atlantic/Reykjavik"]],["IT","意大利","Italy",["Europe/Rome"]],["JE","泽西岛","Jersey",["Europe/Jersey"]],["JM","牙买加","Jamaica",["America/Jamaica"]],["JO","约旦","Jordan",["Asia/Amman"]],["JP","日本","Japan",["Asia/Tokyo"]],["KE","肯尼亚","Kenya",["Africa/Nairobi"]],["KG","吉尔吉斯斯坦","Kyrgyzstan",["Asia/Bishkek"]],["KH","柬埔寨","Cambodia",["Asia/Phnom_Penh"]],["KI","基里巴斯","Kiribati",["Pacific/Tarawa","Pacific/Kanton","Pacific/Kiritimati"]],["KM","科摩罗","Comoros",["Indian/Comoro"]],["KN","圣基茨和尼维斯","St. Kitts & Nevis",["America/St_Kitts"]],["KP","朝鲜","North Korea",["Asia/Pyongyang"]],["KR","韩国","South Korea",["Asia/Seoul"]],["KW","科威特","Kuwait",["Asia/Kuwait"]],["KY","开曼群岛","Cayman Islands",["America/Cayman"]],["KZ","哈萨克斯坦","Kazakhstan",["Asia/Almaty","Asia/Qyzylorda","Asia/Qostanay","Asia/Aqtobe","Asia/Aqtau","Asia/Atyrau","Asia/Oral"]],["LA","老挝","Laos",["Asia/Vientiane"]],["LB","黎巴嫩","Lebanon",["Asia/Beirut"]],["LC","圣卢西亚","St. Lucia",["America/St_Lucia"]],["LI","列支敦士登","Liechtenstein",["Europe/Vaduz"]],["LK","斯里兰卡","Sri Lanka",["Asia/Colombo"]],["LR","利比里亚","Liberia",["Africa/Monrovia"]],["LS","莱索托","Lesotho",["Africa/Maseru"]],["LT","立陶宛","Lithuania",["Europe/Vilnius"]],["LU","卢森堡","Luxembourg",["Europe/Luxembourg"]],["LV","拉脱维亚","Latvia",["Europe/Riga"]],["LY","利比亚","Libya",["Africa/Tripoli"]],["MA","摩洛哥","Morocco",["Africa/Casablanca"]],["MC","摩纳哥","Monaco",["Europe/Monaco"]],["MD","摩尔多瓦","Moldova",["Europe/Chisinau"]],["ME","黑山","Montenegro",["Europe/Podgorica"]],["MF","法属圣马丁","St. Martin",["America/Marigot"]],["MG","马达加斯加","Madagascar",["Indian/Antananarivo"]],["MH","马绍尔群岛","Marshall Islands",["Pacific/Majuro","Pacific/Kwajalein"]],["MK","北马其顿","North Macedonia",["Europe/Skopje"]],["ML","马里","Mali",["Africa/Bamako"]],["MM","缅甸","Myanmar (Burma)",["Asia/Yangon"]],["MN","蒙古","Mongolia",["Asia/Ulaanbaatar","Asia/Hovd"]],["MO","中国澳门特别行政区","Macao SAR China",["Asia/Macau"]],["MP","北马里亚纳群岛","Northern Mariana Islands",["Pacific/Saipan"]],["MQ","马提尼克","Martinique",["America/Martinique"]],["MR","毛里塔尼亚","Mauritania",["Africa/Nouakchott"]],["MS","蒙特塞拉特","Montserrat",["America/Montserrat"]],["MT","马耳他","Malta",["Europe/Malta"]],["MU","毛里求斯","Mauritius",["Indian/Mauritius"]],["MV","马尔代夫","Maldives",["Indian/Maldives"]],["MW","马拉维","Malawi",["Africa/Blantyre"]],["MX","墨西哥","Mexico",["America/Mexico_City","America/Cancun","America/Merida","America/Monterrey","America/Matamoros","America/Chihuahua","America/Ciudad_Juarez","America/Ojinaga","America/Mazatlan","America/Bahia_Banderas","America/Hermosillo","America/Tijuana"]],["MY","马来西亚","Malaysia",["Asia/Kuala_Lumpur","Asia/Kuching"]],["MZ","莫桑比克","Mozambique",["Africa/Maputo"]],["NA","纳米比亚","Namibia",["Africa/Windhoek"]],["NC","新喀里多尼亚","New Caledonia",["Pacific/Noumea"]],["NE","尼日尔","Niger",["Africa/Niamey"]],["NF","诺福克岛","Norfolk Island",["Pacific/Norfolk"]],["NG","尼日利亚","Nigeria",["Africa/Lagos"]],["NI","尼加拉瓜","Nicaragua",["America/Managua"]],["NL","荷兰","Netherlands",["Europe/Amsterdam"]],["NO","挪威","Norway",["Europe/Oslo"]],["NP","尼泊尔","Nepal",["Asia/Kathmandu"]],["NR","瑙鲁","Nauru",["Pacific/Nauru"]],["NU","纽埃","Niue",["Pacific/Niue"]],["NZ","新西兰","New Zealand",["Pacific/Auckland","Pacific/Chatham"]],["OM","阿曼","Oman",["Asia/Muscat"]],["PA","巴拿马","Panama",["America/Panama"]],["PE","秘鲁","Peru",["America/Lima"]],["PF","法属波利尼西亚","French Polynesia",["Pacific/Tahiti","Pacific/Marquesas","Pacific/Gambier"]],["PG","巴布亚新几内亚","Papua New Guinea",["Pacific/Port_Moresby","Pacific/Bougainville"]],["PH","菲律宾","Philippines",["Asia/Manila"]],["PK","巴基斯坦","Pakistan",["Asia/Karachi"]],["PL","波兰","Poland",["Europe/Warsaw"]],["PM","圣皮埃尔和密克隆群岛","St. Pierre & Miquelon",["America/Miquelon"]],["PN","皮特凯恩群岛","Pitcairn Islands",["Pacific/Pitcairn"]],["PR","波多黎各","Puerto Rico",["America/Puerto_Rico"]],["PS","巴勒斯坦领土","Palestinian Territories",["Asia/Gaza","Asia/Hebron"]],["PT","葡萄牙","Portugal",["Europe/Lisbon","Atlantic/Madeira","Atlantic/Azores"]],["PW","帕劳","Palau",["Pacific/Palau"]],["PY","巴拉圭","Paraguay",["America/Asuncion"]],["QA","卡塔尔","Qatar",["Asia/Qatar"]],["RE","留尼汪","Réunion",["Indian/Reunion"]],["RO","罗马尼亚","Romania",["Europe/Bucharest"]],["RS","塞尔维亚","Serbia",["Europe/Belgrade"]],["RU","俄罗斯","Russia",["Europe/Kaliningrad","Europe/Moscow","Europe/Kirov","Europe/Volgograd","Europe/Astrakhan","Europe/Saratov","Europe/Ulyanovsk","Europe/Samara","Asia/Yekaterinburg","Asia/Omsk","Asia/Novosibirsk","Asia/Barnaul","Asia/Tomsk","Asia/Novokuznetsk","Asia/Krasnoyarsk","Asia/Irkutsk","Asia/Chita","Asia/Yakutsk","Asia/Khandyga","Asia/Vladivostok","Asia/Ust-Nera","Asia/Magadan","Asia/Sakhalin","Asia/Srednekolymsk","Asia/Kamchatka","Asia/Anadyr"]],["UA","乌克兰","Ukraine",["Europe/Simferopol","Europe/Kyiv"]],["RW","卢旺达","Rwanda",["Africa/Kigali"]],["SA","沙特阿拉伯","Saudi Arabia",["Asia/Riyadh"]],["SB","所罗门群岛","Solomon Islands",["Pacific/Guadalcanal"]],["SC","塞舌尔","Seychelles",["Indian/Mahe"]],["SD","苏丹","Sudan",["Africa/Khartoum"]],["SE","瑞典","Sweden",["Europe/Stockholm"]],["SG","新加坡","Singapore",["Asia/Singapore"]],["SH","圣赫勒拿","St. Helena",["Atlantic/St_Helena"]],["SI","斯洛文尼亚","Slovenia",["Europe/Ljubljana"]],["SJ","斯瓦尔巴和扬马延","Svalbard & Jan Mayen",["Arctic/Longyearbyen"]],["SK","斯洛伐克","Slovakia",["Europe/Bratislava"]],["SL","塞拉利昂","Sierra Leone",["Africa/Freetown"]],["SM","圣马力诺","San Marino",["Europe/San_Marino"]],["SN","塞内加尔","Senegal",["Africa/Dakar"]],["SO","索马里","Somalia",["Africa/Mogadishu"]],["SR","苏里南","Suriname",["America/Paramaribo"]],["SS","南苏丹","South Sudan",["Africa/Juba"]],["ST","圣多美和普林西比","São Tomé & Príncipe",["Africa/Sao_Tome"]],["SV","萨尔瓦多","El Salvador",["America/El_Salvador"]],["SX","荷属圣马丁","Sint Maarten",["America/Lower_Princes"]],["SY","叙利亚","Syria",["Asia/Damascus"]],["SZ","斯威士兰","Eswatini",["Africa/Mbabane"]],["TC","特克斯和凯科斯群岛","Turks & Caicos Islands",["America/Grand_Turk"]],["TD","乍得","Chad",["Africa/Ndjamena"]],["TF","法属南部领地","French Southern Territories",["Indian/Kerguelen"]],["TG","多哥","Togo",["Africa/Lome"]],["TH","泰国","Thailand",["Asia/Bangkok"]],["TJ","塔吉克斯坦","Tajikistan",["Asia/Dushanbe"]],["TK","托克劳","Tokelau",["Pacific/Fakaofo"]],["TL","东帝汶","Timor-Leste",["Asia/Dili"]],["TM","土库曼斯坦","Turkmenistan",["Asia/Ashgabat"]],["TN","突尼斯","Tunisia",["Africa/Tunis"]],["TO","汤加","Tonga",["Pacific/Tongatapu"]],["TR","土耳其","Türkiye",["Europe/Istanbul"]],["TT","特立尼达和多巴哥","Trinidad & Tobago",["America/Port_of_Spain"]],["TV","图瓦卢","Tuvalu",["Pacific/Funafuti"]],["TW","台湾","Taiwan",["Asia/Taipei"]],["TZ","坦桑尼亚","Tanzania",["Africa/Dar_es_Salaam"]],["UG","乌干达","Uganda",["Africa/Kampala"]],["UM","美国本土外小岛屿","U.S. Outlying Islands",["Pacific/Midway","Pacific/Wake"]],["US","美国","United States",["America/New_York","America/Detroit","America/Kentucky/Louisville","America/Kentucky/Monticello","America/Indiana/Indianapolis","America/Indiana/Vincennes","America/Indiana/Winamac","America/Indiana/Marengo","America/Indiana/Petersburg","America/Indiana/Vevay","America/Chicago","America/Indiana/Tell_City","America/Indiana/Knox","America/Menominee","America/North_Dakota/Center","America/North_Dakota/New_Salem","America/North_Dakota/Beulah","America/Denver","America/Boise","America/Phoenix","America/Los_Angeles","America/Anchorage","America/Juneau","America/Sitka","America/Metlakatla","America/Yakutat","America/Nome","America/Adak","Pacific/Honolulu"]],["UY","乌拉圭","Uruguay",["America/Montevideo"]],["UZ","乌兹别克斯坦","Uzbekistan",["Asia/Samarkand","Asia/Tashkent"]],["VA","梵蒂冈","Vatican City",["Europe/Vatican"]],["VC","圣文森特和格林纳丁斯","St. Vincent & Grenadines",["America/St_Vincent"]],["VE","委内瑞拉","Venezuela",["America/Caracas"]],["VG","英属维尔京群岛","British Virgin Islands",["America/Tortola"]],["VI","美属维尔京群岛","U.S. Virgin Islands",["America/St_Thomas"]],["VN","越南","Vietnam",["Asia/Ho_Chi_Minh"]],["VU","瓦努阿图","Vanuatu",["Pacific/Efate"]],["WF","瓦利斯和富图纳","Wallis & Futuna",["Pacific/Wallis"]],["WS","萨摩亚","Samoa",["Pacific/Apia"]],["YE","也门","Yemen",["Asia/Aden"]],["YT","马约特","Mayotte",["Indian/Mayotte"]],["ZA","南非","South Africa",["Africa/Johannesburg"]],["ZM","赞比亚","Zambia",["Africa/Lusaka"]],["ZW","津巴布韦","Zimbabwe",["Africa/Harare"]]];
+ const get=s=>document.getElementById(s),country=get('country'),zone=get('zone'),lng=get('lng'),solar=get('sunTime'),fold=get('fold'),used=get('usedTime');
  const en=()=>document.documentElement.lang==='en',tr=(a,b)=>en()?b:a;
- const labels=()=>{const value=city.value;city.replaceChildren(new Option(tr('请选择出生地','Select birthplace'),''),new Option(tr('其他地点 · 手动填写','Other · Enter manually'),'manual'),...list.map(row=>new Option(row[+en()],row[1])));city.value=value;get('birthPlace').querySelectorAll('[data-i]').forEach(n=>n.textContent=n.dataset.i.split('|')[+en()])};
- labels();for(let s of Intl.supportedValuesOf?.('timeZone')||[])get('zones').append(new Option(s,s));
- function settings(){const item=list.find(row=>row[1]===city.value);return item?[item[2],+item[3]]:[zone.value.trim(),lng.value===''?NaN:+lng.value]}
+ function populateZone(value=''){
+  const zones=list.find(row=>row[0]===country.value)?.[3]||[];
+  zone.replaceChildren();
+  if(zones.length>1)zone.add(new Option(tr('请选择时区','Select time zone'),''));
+  for(const id of zones)zone.add(new Option(id.replaceAll('_',' '),id));
+  if(zones.includes(value))zone.value=value;
+  get('zoneRow').hidden=zone.disabled=zones.length<=1
+ }
+ function labels(){
+  const current=country.value,tz=zone.value,k=en()?2:1;
+  const ordered=[...list].sort((a,b)=>a[0]==='CN'?-1:b[0]==='CN'?1:a[k].localeCompare(b[k],tr('zh-CN','en')));
+  country.replaceChildren(new Option(tr('请选择国家','Select country'),''),...ordered.map(row=>new Option(row[k],row[0])));
+  country.value=current;populateZone(tz);
+  get('birthPlace').querySelectorAll('[data-i]').forEach(n=>n.textContent=n.dataset.i.split('|')[+en()])
+ }
+ country.addEventListener('input',()=>{populateZone();lng.value='';fold.value=''});
+ labels();
+ function settings(){return [zone.value,lng.value===''?NaN:+lng.value]}
  const stamp=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ');
  const cache=new Map();
  function wall(ms,z){
@@ -6554,14 +6504,14 @@ const BirthClock=(()=>{
  return 4/R*(y*Math.sin(2*L)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(2*L)-.5*y*y*Math.sin(4*L)-1.25*e*e*Math.sin(2*M))
  }
  function sync(){
- const manual=city.value==='manual';get('customCity').hidden=!manual;
- for(const n of [zone,lng,name])n.disabled=!manual;
- const [z,l]=settings();geo.textContent=!city.value||manual?'':z+' · '+Math.abs(l)+'°'+(l<0?'W':'E');used.textContent='';get('overlap').hidden=true
+ get('longitudeRow').hidden=lng.disabled=!solar.checked;
+ used.textContent='';get('overlap').hidden=true
  }
  function calculate(date,time,roll){
  const [z,l]=settings(),local=Date.parse(date+'T'+time+':00Z');
- if(!city.value)throw Error(tr('请选择出生地。','Select a birthplace.'));
- if(city.value==='manual'&&(!name.value.trim()||!z||!Number.isFinite(l)||Math.abs(l)>180))throw Error(tr('请填写地点、时区和经度（−180 至 180）。','Enter a location, time zone and longitude (−180 to 180).'));
+ if(!country.value)throw Error(tr('请选择出生国家。','Select a country of birth.'));
+ if(!z)throw Error(tr('请选择当地时区。','Select the local time zone.'));
+ if(solar.checked&&(!Number.isFinite(l)||Math.abs(l)>180))throw Error(tr('真太阳时需填写出生地经度（−180 至 180）。','Enter longitude (−180 to 180) for apparent solar time.'));
  let possibilities;try{possibilities=resolve(local,z)}catch{throw Error(tr('请使用有效的 IANA 时区，如 Asia/Tokyo。','Choose an IANA time zone such as Asia/Tokyo.'))}
  if(!possibilities.length)throw Error(tr('当地时钟跳过了这一时刻，请核对时间。','This local time was skipped by a clock change. Check the time.'));
  if(possibilities.length>1){get('overlap').hidden=false;if(!fold.value)throw Error(tr('请确认当地时钟回拨前或回拨后。','Select the first or second occurrence.'))}
@@ -6573,9 +6523,9 @@ const BirthClock=(()=>{
  used.textContent=tr('采用','Using ')+(solar.checked?tr('真太阳时 ','apparent solar time '):tr('当地钟表时间 ','local time '))+iso+' · '+tr('当地时区 ','Local offset ')+'UTC'+sign+pad(Math.abs(offset)/60)+':'+pad(Math.abs(offset)%60);
  const out=Pillars.chart(iso.slice(0,10),iso.slice(11),roll,instant);return {...out,instant,local,adopted}
  }
- function save(){return [city.value,name.value,zone.value,lng.value,solar.checked,fold.value]}
- function restore(state=['','','','',false,'']){[city.value,name.value,zone.value,lng.value,solar.checked,fold.value]=state;sync()}
- for(let n of [city,zone,get('birth'),get('birthTime')])n.addEventListener('input',()=>fold.value='');
+ function save(){return [country.value,zone.value,lng.value,solar.checked,fold.value]}
+ function restore(state=['','','',false,'']){const [id,tz,l,s,f]=state;country.value=id;populateZone(tz);lng.value=l;solar.checked=s;fold.value=f;sync()}
+ for(let n of [zone,get('birth'),get('birthTime')])n.addEventListener('input',()=>fold.value='');
  return {labels,sync,calculate,save,restore,today(){try{return stamp(wall(Date.now(),settings()[0]||'UTC')).slice(0,10)}catch{return stamp(Date.now()).slice(0,10)}}}
 })();
 
@@ -7176,7 +7126,7 @@ body #studio #studioHeading #readInk em:after{display:none}
 #studio #birthPlace #customCity input{width:54%}
 body #studio #studioHeading #inkTitle:after{font-size:inherit!important;width:.86em;height:.86em;min-width:19px;min-height:19px;vertical-align:-.055em}
 body #studio #handscroll #chartForm #customCity input:focus-visible{outline:1px solid #aa4826}
-body #studio #handscroll #chartForm #birthPlace #city{max-width:56%}
+body #studio #handscroll #chartForm #birthPlace #country{max-width:56%}
 @media(max-width:430px){#studio #handscroll #chartForm #birthPlace label{gap:4px}#studio #handscroll #chartForm #birthPlace #customCity label{flex-wrap:wrap}}
 #studio #chartForm #birthPlace{grid-column:2;grid-row:2;position:relative;min-width:0;font:var(--level3);color:#503b29;margin:5px 0}
 #studio #chartForm #birthPlace label{display:flex;gap:7px;align-items:center;justify-content:space-between;min-width:0}
@@ -7720,7 +7670,7 @@ body.study main #help svg{flex-shrink:0}
 #atlas .gesture .inkPlate img{mix-blend-mode:normal}
 #atlas .gesture .inkPlate svg.inkPoint{display:block;position:absolute;transform:translate(-50%,-50%);height:auto;max-width:none;max-height:none;stroke:none;fill:none;color:#bc4625;pointer-events:none;overflow:visible}
 #atlas .gesture .inkPoint path{stroke:none!important}
-</style></body></html>
+</style><style>#studio #birthPlace label[hidden]{display:none!important}#studio #birthPlace #zoneRow,#studio #birthPlace #longitudeRow{margin-top:6px}</style></body></html>
 
 
 
